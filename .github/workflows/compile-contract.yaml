@@ -43,13 +43,12 @@ jobs:
           solc-select install 0.8.24
           solc-select use 0.8.24
 
-      # Compile the smart contracts
+      # Compile all Solidity contracts with dependencies
       - name: Compile contracts
         run: |
           mkdir -p build/contracts
-          for file in contracts/*.sol; do
-            solc --abi --bin --optimize --overwrite -o build/contracts "$file"
-          done
+          solc --abi --bin --optimize --overwrite --base-path ./ --include-path node_modules/ --allow-paths node_modules/ -o build/contracts contracts/*.sol
+
 
       # Upload ABI files
       - name: Upload ABI files
