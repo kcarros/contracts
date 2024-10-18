@@ -3,7 +3,7 @@ name: Compile Contracts and Generate ABI
 on:
   push:
     branches:
-      - main  # or any branch you want to trigger on
+      - main
   pull_request:
     branches:
       - main
@@ -17,24 +17,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      # Install solc (Solidity compiler)
-      - name: Install solc
+      # Install solc-select and use a specific Solidity version
+      - name: Install solc-select and Set Solidity Version
         run: |
-          sudo add-apt-repository ppa:ethereum/ethereum
           sudo apt-get update
-          sudo apt-get install solc
+          sudo apt-get install -y python3-pip
+          pip3 install solc-select
+          solc-select install 0.8.24
+          solc-select use 0.8.24
 
       # Compile the smart contracts
       - name: Compile contracts
         run: |
-          mkdir -p build/contracts  # Create directory for ABI and bytecode
+          mkdir -p build/contracts
           for file in contracts/*.sol; do
             solc --abi --bin --optimize --overwrite -o build/contracts "$file"
           done
 
-      # Persist ABI files as artifacts or submodules (optional)
+      # Upload ABI files
       - name: Upload ABI files
         uses: actions/upload-artifact@v3
         with:
           name: contract-abis
           path: build/contracts/*.abi
+
