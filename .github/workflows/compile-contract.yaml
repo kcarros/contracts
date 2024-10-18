@@ -17,6 +17,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
+      # Install Node.js (required for npm or pnpm)
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'  # Use the version of Node.js that works for your project
+
+      # Install pnpm (if you are using pnpm)
+      - name: Install pnpm
+        run: |
+          npm install -g pnpm
+
+      # Install necessary npm or pnpm dependencies
+      - name: Install dependencies
+        run: |
+          pnpm install
+          pnpm add @chainlink/contracts @openzeppelin/contracts
+
       # Install solc-select and use a specific Solidity version
       - name: Install solc-select and Set Solidity Version
         run: |
