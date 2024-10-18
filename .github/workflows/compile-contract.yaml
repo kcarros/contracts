@@ -1,0 +1,40 @@
+name: Compile Contracts and Generate ABI
+
+on:
+  push:
+    branches:
+      - main  # or any branch you want to trigger on
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the repo
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Install solc (Solidity compiler)
+      - name: Install solc
+        run: |
+          sudo add-apt-repository ppa:ethereum/ethereum
+          sudo apt-get update
+          sudo apt-get install solc
+
+      # Compile the smart contracts
+      - name: Compile contracts
+        run: |
+          mkdir -p build/contracts  # Create directory for ABI and bytecode
+          for file in contracts/*.sol; do
+            solc --abi --bin --optimize --overwrite -o build/contracts "$file"
+          done
+
+      # Persist ABI files as artifacts or submodules (optional)
+      - name: Upload ABI files
+        uses: actions/upload-artifact@v3
+        with:
+          name: contract-abis
+          path: build/contracts/*.abi
