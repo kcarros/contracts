@@ -59,19 +59,20 @@ jobs:
         run: |
           mkdir -p build/contracts
           solc --abi --bin --optimize --overwrite --base-path ./ --include-path node_modules/ --allow-paths node_modules/ -o build/contracts contracts/*.sol
-          
-          # Clone the private ABI repository and push the ABIs
-          - name: Push ABI files to ABI repository
-            run: |
-              git config --global user.name "github-actions[bot]"
-              git config --global user.email "github-actions[bot]@users.noreply.github.com"
-              git clone git@github.com:idecentralize-finance/russian-roulette-abi.git
-              cd russian-roulette-abi
-              rm -rf ./*
-              cp -r ../build/contracts/* .
-              git add .
-              git commit -m "Update ABI files"
-              git push origin main
+
+      # Clone the private ABI repository and push the ABIs
+      - name: Push ABI files to ABI repository
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git clone git@github.com:idecentralize-finance/russian-roulette-abi.git
+          cd russian-roulette-abi
+          rm -rf ./*
+          cp -r ../build/contracts/* .
+          git add .
+          git commit -m "Update ABI files"
+          git push origin main
+
       # Upload ABI files
       - name: Upload ABI files
         uses: actions/upload-artifact@v3
