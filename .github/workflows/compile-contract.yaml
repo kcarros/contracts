@@ -43,13 +43,35 @@ jobs:
           solc-select install 0.8.24
           solc-select use 0.8.24
 
+      # Set up SSH for accessing the private repository with Ed25519 key
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.ABI_REPO_DEPLOY_KEY }}" > ~/.ssh/github-actions-ed25519
+          chmod 600 ~/.ssh/github-actions-ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          echo "Host github.com" >> ~/.ssh/config
+          echo "  IdentityFile ~/.ssh/github-actions-ed25519" >> ~/.ssh/config
+
+
       # Compile all Solidity contracts with dependencies
       - name: Compile contracts
         run: |
           mkdir -p build/contracts
           solc --abi --bin --optimize --overwrite --base-path ./ --include-path node_modules/ --allow-paths node_modules/ -o build/contracts contracts/*.sol
-
-
+          
+          # Clone the private ABI repository and push the ABIs
+          - name: Push ABI files to ABI repository
+            run: |
+              git config --global user.name "github-actions[bot]"
+              git config --global user.email "github-actions[bot]@users.noreply.github.com"
+              git clone git@github.com:idecentralize-finance/russian-roulette-abi.git
+              cd russian-roulette-abi
+              rm -rf ./*
+              cp -r ../build/contracts/* .
+              git add .
+              git commit -m "Update ABI files"
+              git push origin main
       # Upload ABI files
       - name: Upload ABI files
         uses: actions/upload-artifact@v3
