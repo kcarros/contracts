@@ -24,16 +24,11 @@
     VFR_SUBSCRIPTION_ID 44627522555762291477844225812218438722707708678544541059513557620248024575431
 
 ## Deployment steps
-### sepolia
-1.     npx hardhat deploy-vault --network sepolia
-2.     npx hardhat deploy-russian-roulette --network sepolia --vrf-coordinator "0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B" --key-hash "0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae" --subscription-id 7097662693310700715387358694203644524775751046599960912939625577855170937257 --vault-address "0xbaa93Bd094ba3740384486B8ed6c9141cE8D7CAa"
-3. add the consumer
-4.             npx hardhat set-russian-roulette-address --network sepolia --vault-address "0xbaa93Bd094ba3740384486B8ed6c9141cE8D7CAa" --roulette-address "0xbFCE539E84d7d4ABb4068fCB8E6FC7aBAa7D34aF"
 
 ### amoy
-1.     npx hardhat deploy-vault --network amoy
-2.     npx hardhat deploy-russian-roulette --network amoy --vrf-coordinator "0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2" --key-hash "0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899" --subscription-id 100498037703205171573482168440852241495757793364471719020193862511701261708622 --vault-address "0x84CE804c5Bb58b952E509b2E241C1aCd69DB4D75"
-3.     npx hardhat set-russian-roulette-address --network amoy --vault-address "0x84CE804c5Bb58b952E509b2E241C1aCd69DB4D75" --roulette-address "0x7d1e45364110261E7D8F52C3a0b1f071Bc988682"
+1.     pnpm hardhat deploy-vault --network amoy
+2.     pnpm hardhat deploy-russian-roulette --network polygonAmoy --vrf-coordinator "0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2" --key-hash "0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899" --subscription-id 53120890944188074577040328188550631915585268959499896441214275757335988776777 --vault-address "0xC5011213587e6B6976e4Fc9B6826f7c4d8D8b361"
+3.     pnpm hardhat set-russian-roulette-address --network amoy --vault-address "0x84CE804c5Bb58b952E509b2E241C1aCd69DB4D75" --roulette-address "0x7d1e45364110261E7D8F52C3a0b1f071Bc988682"
 ## API Configuration
 
 in the config.<env>.yaml file, set all the required field for your environment
@@ -54,7 +49,7 @@ You must also fund the contract with some LINK tokens to play the game.
 
 ## contract verification
 
-    npx hardhat verify --network sepolia 0x30e2b8Da22632522e9376b9045F88f355cE05fCA 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae 7097662693310700715387358694203644524775751046599960912939625577855170937257 0xbaa93Bd094ba3740384486B8ed6c9141cE8D7CAa
+    pnpm hardhat verify --network polygonAmoy 0xC5011213587e6B6976e4Fc9B6826f7c4d8D8b361 
 
 0x33f3f6d47f886a8fd5e549073169afd1edc142e3a6606b6a294b1b656bb0d3ff7e58072c85a7df15a59c38143819feab6a1d0411c26a7e483d4041c69d2691311b
 0xfa5142d9fe90b371b4de6b07efb02f0aaf9d9851222038b5cf23df54d598a51040116c005d857d7d7e70a7e3a2482043ad1df445e062858392c230824089d9471b

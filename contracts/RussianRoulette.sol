@@ -46,7 +46,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
             keyHash: _keyHash,
             subId: _subscriptionId,
             requestConfirmations: 3,
-            callbackGasLimit: 2000000,
+            callbackGasLimit: 2500000,
             numWords: 1,
             extraArgs: VRFV2PlusClient._argsToBytes(
                 VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
