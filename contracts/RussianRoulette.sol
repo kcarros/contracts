@@ -15,24 +15,24 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
     VRFV2PlusClient.RandomWordsRequest public requestConfig;
 
-    // Array to store the participants
     address[] public participants;
 
-    // Structure to define the game settings
     struct GameConfig {
         uint256 bet;
-        uint8[] chambersConfig; // Bullet positions in the chambers
+        uint8[] chambersConfig;
+        string gameId;
     }
 
     mapping(uint256 => GameConfig) public games; // Mapping requestId to GameConfig
     mapping(uint256 => address[]) public gameParticipants; // Mapping requestId to participants
 
     // EIP712 types
-    bytes32 private constant MESSAGE_TYPEHASH = keccak256("Message(uint256 bet,uint8[] chambersConfig)");
+    bytes32 private constant MESSAGE_TYPEHASH = keccak256("Message(uint256 bet,uint8[] chambersConfig,string gameId)");
 
     // Event for when a winner is determined
-    event WinnerSelected(address winner, uint256 amountWon);
+    event Winner(address winner, uint256 amountWon);
     event RandomnessRequested(uint256 requestId);
+    event FeeDeducted(uint256 fee);
 
     constructor(
         address _vrfCoordinator,
@@ -57,6 +57,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     function startGame(
         uint256 bet,
         uint8[] memory chambersConfig,
+        string memory gameId,
         bytes[] memory signatures
     ) external {
         require(chambersConfig.length > 0 && chambersConfig.length <= 5, "Invalid chambers configuration");
@@ -64,13 +65,13 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
         address[] memory newParticipants = new address[](signatures.length);
         for (uint256 i = 0; i < signatures.length; i++) {
-            address participant = _validateMessage(bet, chambersConfig, signatures[i]);
+            address participant = _validateMessage(bet, chambersConfig, gameId, signatures[i]);
             require(vault.getBalance(participant) >= bet, "Insufficient funds in the vault");
             newParticipants[i] = participant;
         }
 
         uint256 requestId = requestRandomWords();
-        games[requestId] = GameConfig(bet, chambersConfig);
+        games[requestId] = GameConfig(bet, chambersConfig, gameId);
         gameParticipants[requestId] = newParticipants;
 
         emit RandomnessRequested(requestId);
@@ -80,12 +81,14 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     function _validateMessage(
         uint256 bet,
         uint8[] memory chambersConfig,
+        string memory gameId,
         bytes memory signature
     ) internal view returns (address) {
         bytes32 encodedHash = keccak256(abi.encode(
             MESSAGE_TYPEHASH,
             bet,
-            keccak256(abi.encodePacked(chambersConfig))
+            keccak256(abi.encodePacked(chambersConfig)),
+            keccak256(abi.encodePacked(gameId))
         ));
         bytes32 digest = _hashTypedDataV4(encodedHash);
         return ECDSA.recover(digest, signature);
@@ -102,28 +105,40 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         address[] memory players = gameParticipants[requestId];
         require(players.length > 0, "No participants available");
 
-        uint8 randomPosition = uint8(randomWords[0] % (config.chambersConfig.length + 1)); // Random chamber position
+        uint8 randomPosition = uint8(randomWords[0] % (config.chambersConfig.length + 1));
 
-        address winner;
-        bool foundWinner = false;
+        address[] memory winners = new address[](players.length);
+        uint256 winnerCount = 0;
 
         for (uint8 i = 0; i < players.length; i++) {
             uint8 chamberPosition = uint8((randomPosition + i) % (config.chambersConfig.length + 1));
 
-            if (config.chambersConfig[chamberPosition] == 0 && !foundWinner) {
-                winner = players[i];
-                foundWinner = true;
+            if (config.chambersConfig[chamberPosition] == 0) {
+                // This player is a winner
+                winners[winnerCount] = players[i];
+                winnerCount++;
             } else {
                 // Adjust losing player's balance
                 vault.adjustBalance(players[i], vault.getBalance(players[i]) - config.bet);
             }
         }
 
-        if (foundWinner) {
-            vault.adjustBalance(winner, vault.getBalance(winner) + (config.bet * (players.length - 1)));
-            emit WinnerSelected(winner, config.bet * (players.length - 1));
+        if (winnerCount > 0) {
+            uint256 totalReward = config.bet * (players.length - 1);
+            uint256 fee = (totalReward * 10) / 100;
+            uint256 rewardPoolAfterFee = totalReward - fee;
+            uint256 rewardPerWinner = rewardPoolAfterFee / winnerCount;
+
+            for (uint256 j = 0; j < winnerCount; j++) {
+                vault.adjustBalance(winners[j], vault.getBalance(winners[j]) + rewardPerWinner);
+                emit Winner(winners[j], rewardPerWinner);
+            }
+
+            vault.adjustBalance(address(this), fee);
+            emit FeeDeducted(fee);
         }
 
+        // Clean up game data
         delete games[requestId];
         delete gameParticipants[requestId];
     }
