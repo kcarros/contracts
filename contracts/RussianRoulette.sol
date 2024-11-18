@@ -30,7 +30,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     bytes32 private constant MESSAGE_TYPEHASH = keccak256("Message(uint256 bet,uint8[] chambersConfig,string gameId)");
 
     // Event for when a winner is determined
-    event Winner(address winner, uint256 amountWon);
+    event Winner(address[] winners, uint256 amountWon);
     event RandomnessRequested(uint256 requestId);
     event FeeDeducted(uint256 fee);
 
@@ -101,44 +101,62 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
 
     function fulfillRandomWords(uint256 requestId, uint256[] calldata randomWords) internal override {
+        // Fetch the game configuration for the given requestId
         GameConfig memory config = games[requestId];
+        // Get the list of players participating in this game
         address[] memory players = gameParticipants[requestId];
+
+        // Ensure there are participants in the game
         require(players.length > 0, "No participants available");
 
-        uint8 randomPosition = uint8(randomWords[0] % (config.chambersConfig.length + 1));
+        // Determine the starting position based on the random number returned
+        uint8 randomPosition = uint8(randomWords[0] % config.chambersConfig.length);
+        // Note: Removed `+1` as `mod` ensures the value is always within range 0 to 5.
 
+        // Array to store winners
         address[] memory winners = new address[](players.length);
         uint256 winnerCount = 0;
 
+        // Iterate through all players to simulate the shots
         for (uint8 i = 0; i < players.length; i++) {
-            uint8 chamberPosition = uint8((randomPosition + i) % (config.chambersConfig.length + 1));
+            // Calculate the current chamber position, ensuring it wraps around like a revolver
+            uint8 chamberPosition = uint8((randomPosition + i) % config.chambersConfig.length);
 
             if (config.chambersConfig[chamberPosition] == 0) {
-                // This player is a winner
+                // If the chamber is not loaded, the player is a winner
                 winners[winnerCount] = players[i];
                 winnerCount++;
             } else {
-                // Adjust losing player's balance
+                // If the chamber is loaded, the player loses, and their balance is reduced
                 vault.adjustBalance(players[i], vault.getBalance(players[i]) - config.bet);
             }
         }
 
+        // If there are winners, distribute rewards
         if (winnerCount > 0) {
+            // Calculate the total reward pool (losing players contribute their bets)
             uint256 totalReward = config.bet * (players.length - 1);
+            // Calculate a 10% fee
             uint256 fee = (totalReward * 10) / 100;
+            // Calculate the remaining reward pool after the fee
             uint256 rewardPoolAfterFee = totalReward - fee;
+            // Divide the reward pool equally among all winners
             uint256 rewardPerWinner = rewardPoolAfterFee / winnerCount;
 
+            // Distribute rewards to all winners
             for (uint256 j = 0; j < winnerCount; j++) {
                 vault.adjustBalance(winners[j], vault.getBalance(winners[j]) + rewardPerWinner);
-                emit Winner(winners[j], rewardPerWinner);
             }
 
+            // Emit the winner event with all winners and their individual rewards
+            emit Winner(winners, rewardPerWinner);
+
+            // Allocate the fee to the contract itself (or another specified address)
             vault.adjustBalance(address(this), fee);
             emit FeeDeducted(fee);
         }
 
-        // Clean up game data
+        // Clean up game data for the completed request
         delete games[requestId];
         delete gameParticipants[requestId];
     }
