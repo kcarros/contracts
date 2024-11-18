@@ -103,7 +103,6 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     function fulfillRandomWords(uint256 requestId, uint256[] calldata randomWords) internal override {
         // Fetch the game configuration for the given requestId
         GameConfig memory config = games[requestId];
-        // Get the list of players participating in this game
         address[] memory players = gameParticipants[requestId];
 
         // Ensure there are participants in the game
@@ -111,53 +110,56 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
         // Determine the starting position based on the random number returned
         uint8 randomPosition = uint8(randomWords[0] % config.chambersConfig.length);
-        // Note: Removed `+1` as `mod` ensures the value is always within range 0 to 5.
 
-        // Array to store winners
-        address[] memory winners = new address[](players.length);
+        // Initialize an empty dynamic array to store winners
+        address[] memory winners;
+
+        uint256 totalReward = config.bet * (players.length - 1); // Total bet pool from losers
+        uint256 fee = (totalReward * 10) / 100;                 // 10% fee
+        uint256 rewardPoolAfterFee = totalReward - fee;         // Reward pool after fee
+
         uint256 winnerCount = 0;
 
-        // Iterate through all players to simulate the shots
         for (uint8 i = 0; i < players.length; i++) {
             // Calculate the current chamber position, ensuring it wraps around like a revolver
             uint8 chamberPosition = uint8((randomPosition + i) % config.chambersConfig.length);
 
             if (config.chambersConfig[chamberPosition] == 0) {
-                // If the chamber is not loaded, the player is a winner
-                winners[winnerCount] = players[i];
+                // This player is a winner
+                winners = expandWinnersArray(winners, players[i]);
                 winnerCount++;
             } else {
-                // If the chamber is loaded, the player loses, and their balance is reduced
+                // Player loses
                 vault.adjustBalance(players[i], vault.getBalance(players[i]) - config.bet);
             }
         }
 
-        // If there are winners, distribute rewards
         if (winnerCount > 0) {
-            // Calculate the total reward pool (losing players contribute their bets)
-            uint256 totalReward = config.bet * (players.length - 1);
-            // Calculate a 10% fee
-            uint256 fee = (totalReward * 10) / 100;
-            // Calculate the remaining reward pool after the fee
-            uint256 rewardPoolAfterFee = totalReward - fee;
-            // Divide the reward pool equally among all winners
             uint256 rewardPerWinner = rewardPoolAfterFee / winnerCount;
 
-            // Distribute rewards to all winners
-            for (uint256 j = 0; j < winnerCount; j++) {
+            for (uint256 j = 0; j < winners.length; j++) {
                 vault.adjustBalance(winners[j], vault.getBalance(winners[j]) + rewardPerWinner);
             }
 
-            // Emit the winner event with all winners and their individual rewards
             emit Winner(winners, rewardPerWinner);
 
-            // Allocate the fee to the contract itself (or another specified address)
+            // Send the fee to the contract
             vault.adjustBalance(address(this), fee);
             emit FeeDeducted(fee);
         }
 
-        // Clean up game data for the completed request
+        // Clean up game data
         delete games[requestId];
         delete gameParticipants[requestId];
+    }
+
+// Helper function to dynamically add a winner to the array
+    function expandWinnersArray(address[] memory existing, address newWinner) private pure returns (address[] memory) {
+        address[] memory expanded = new address[](existing.length + 1);
+        for (uint256 i = 0; i < existing.length; i++) {
+            expanded[i] = existing[i];
+        }
+        expanded[existing.length] = newWinner;
+        return expanded;
     }
 }
