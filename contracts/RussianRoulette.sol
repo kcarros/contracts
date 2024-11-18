@@ -111,14 +111,11 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         // Determine the starting position based on the random number returned
         uint8 randomPosition = uint8(randomWords[0] % config.chambersConfig.length);
 
-        // Initialize an empty dynamic array to store winners
+        // Initialize a dynamic array to store winners
         address[] memory winners;
+        uint256 loserCount = 0;
 
-        uint256 totalReward = config.bet * players.length;      // Total bet pool from losers
-        uint256 fee = (totalReward * 10) / 100;                 // 10% fee
-        uint256 rewardPoolAfterFee = totalReward - fee;         // Reward pool after fee
-
-        uint256 winnerCount = 0;
+        uint256 totalLoserContribution = 0; // Total amount contributed by losers
 
         for (uint8 i = 0; i < players.length; i++) {
             // Calculate the current chamber position, ensuring it wraps around like a revolver
@@ -127,23 +124,28 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
             if (config.chambersConfig[chamberPosition] == 0) {
                 // This player is a winner
                 winners = expandWinnersArray(winners, players[i]);
-                winnerCount++;
             } else {
-                // Player loses
+                // Player loses, deduct their bet from their balance
                 vault.adjustBalance(players[i], vault.getBalance(players[i]) - config.bet);
+                totalLoserContribution += config.bet;
+                loserCount++;
             }
         }
 
-        if (winnerCount > 0) {
-            uint256 rewardPerWinner = rewardPoolAfterFee / winnerCount;
+        if (winners.length > 0) {
+            // Calculate the fee (10% of the total loser contribution)
+            uint256 fee = (totalLoserContribution * 10) / 100;
+            uint256 rewardPoolAfterFee = totalLoserContribution - fee; // Remaining reward pool after fee
+            uint256 rewardPerWinner = rewardPoolAfterFee / winners.length; // Reward per winner
 
+            // Distribute rewards to winners
             for (uint256 j = 0; j < winners.length; j++) {
                 vault.adjustBalance(winners[j], vault.getBalance(winners[j]) + rewardPerWinner);
             }
 
             emit Winner(winners, rewardPerWinner);
 
-            // Send the fee to the contract
+            // Add the fee to the  's balance
             vault.adjustBalance(address(this), vault.getBalance(address(this)) + fee);
             emit FeeDeducted(fee);
         }
@@ -162,4 +164,5 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         expanded[existing.length] = newWinner;
         return expanded;
     }
+
 }
