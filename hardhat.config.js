@@ -3,7 +3,6 @@ require("dotenv").config();
 // tasks
 require("./tasks/deploy");
 require("./tasks/setRussianRouletteAddress.js");
-require("./tasks/depositToVault.js");
 
 /** @type import('hardhat/config').HardhatUserConfig */
 const {

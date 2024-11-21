@@ -54,7 +54,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
             keyHash: _keyHash,
             subId: _subscriptionId,
             requestConfirmations: 3,
-            callbackGasLimit: 2500000,
+            callbackGasLimit: 3000000,
             numWords: 1,
             extraArgs: VRFV2PlusClient._argsToBytes(
                 VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
@@ -144,6 +144,11 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
         delete games[requestId];
         delete gameParticipants[requestId];
+    }
+
+    function updateGasLimit(uint32 newGasLimit) external onlyGameMaster {
+        require(newGasLimit > 0, "Gas limit must be greater than 0");
+        requestConfig.callbackGasLimit = newGasLimit;
     }
 
     function setFees(uint256 newFees) external onlyGameMaster {
