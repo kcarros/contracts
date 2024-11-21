@@ -4,7 +4,6 @@
 
     INFURA_API_KEY
     VALIDATOR_PVKEY
-    USER1_PVKEY
 
     ETHERSCAN_API_KEY
     POLYGONSCAN_API_KEY
@@ -12,11 +11,6 @@
     AMOY_VAULT
     AMOY_RRCONTRACT
 
-### sepolia
-    VFR_COORDINATOR_ADDRESS 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B
-    VFR_COORDINATOR_KEY_HASH 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae
-
-    VFR_SUBSCRIPTION_ID 44627522555762291477844225812218438722707708678544541059513557620248024575431
 ### amoy
     VFR_COORDINATOR_ADDRESS 0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2
     VFR_COORDINATOR_KEY_HASH 0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899
@@ -26,9 +20,9 @@
 ## Deployment steps
 
 ### amoy
-1.     pnpm hardhat deploy-vault --network amoy
-2.     pnpm hardhat deploy-russian-roulette --network polygonAmoy --vrf-coordinator "0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2" --key-hash "0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899" --subscription-id 53120890944188074577040328188550631915585268959499896441214275757335988776777 --vault-address "0xC5011213587e6B6976e4Fc9B6826f7c4d8D8b361"
-3.     pnpm hardhat set-russian-roulette-address --network amoy --vault-address "0x84CE804c5Bb58b952E509b2E241C1aCd69DB4D75" --roulette-address "0x7d1e45364110261E7D8F52C3a0b1f071Bc988682"
+1.     pnpm hardhat deploy-vault --network polygonAmoy
+2.     pnpm hardhat deploy-russian-roulette --network polygonAmoy --vrf-coordinator "0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2" --key-hash "0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899" --subscription-id 53120890944188074577040328188550631915585268959499896441214275757335988776777 --vault-address "0xC5011213587e6B6976e4Fc9B6826f7c4d8D8b361" --round-fees 10 --min-bet 200000000000000000 
+3.     pnpm hardhat set-russian-roulette-address --network polygonAmoy --vault-address "0x84CE804c5Bb58b952E509b2E241C1aCd69DB4D75" --roulette-address "0x4A9632eB845FF2614c5dA40C13A465EfFE262c10"
 ## API Configuration
 
 in the config.<env>.yaml file, set all the required field for your environment

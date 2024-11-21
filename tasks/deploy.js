@@ -23,13 +23,15 @@ task("deploy-russian-roulette", "Deploys the RussianRoulette contract")
     .addParam("keyHash", "The Chainlink key hash")
     .addParam("subscriptionId", "The subscription ID for Chainlink VRF")
     .addParam("vaultAddress", "The address of the deployed Vault contract")
+    .addParam("roundFees", "The fees in percentage")
+    .addParam("minBet", "The minimum bet amount")
     .setAction(async (taskArgs, hre) => {
             const { ethers } = hre;
         const [deployer] = await ethers.getSigners();
         const subscriptionId = BigInt(taskArgs.subscriptionId);
 
 
-        console.log(`Deploying Vault contract with the account: ${deployer.address}`);
+        console.log(`Deploying Game contract with the account: ${deployer.address}`);
         const balance = await hre.ethers.provider.getBalance(deployer.address);
         console.log(`Account balance: ${ethers.formatEther(balance)} ETH`);
 
@@ -39,7 +41,9 @@ task("deploy-russian-roulette", "Deploys the RussianRoulette contract")
             taskArgs.vrfCoordinator,
             taskArgs.keyHash,
             subscriptionId,
-            taskArgs.vaultAddress
+            taskArgs.vaultAddress,
+            taskArgs.roundFees,
+            taskArgs.minBet
         );
 
         console.log(`RussianRoulette contract deployed to: ${rrContract.target}`);

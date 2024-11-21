@@ -8,8 +8,7 @@ require("./tasks/depositToVault.js");
 /** @type import('hardhat/config').HardhatUserConfig */
 const {
   INFURA_API_KEY,
-  VALIDATOR_PVKEY,
-  USER1_PVKEY,
+  GAME_MASTER_PVKEY,
 } = process.env;
 
 module.exports = {
@@ -18,7 +17,7 @@ module.exports = {
     settings: {
       optimizer: {
         enabled: true,
-        runs: 200
+        runs: 10000
       }
     }
   },
@@ -28,12 +27,12 @@ module.exports = {
     },
     sepolia: {
       url: `https://sepolia.infura.io/v3/${INFURA_API_KEY}`,
-      accounts: [`0x${VALIDATOR_PVKEY}`, `0x${USER1_PVKEY}`]
+      accounts: [`0x${GAME_MASTER_PVKEY}`]
     },
 
     polygonAmoy: {
       url: `https://polygon-amoy.infura.io/v3/${INFURA_API_KEY}`,
-      accounts: [`0x${VALIDATOR_PVKEY}`, `0x${USER1_PVKEY}`]
+      accounts: [`0x${GAME_MASTER_PVKEY}`]
     }
   },
   etherscan: {
