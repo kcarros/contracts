@@ -19,8 +19,10 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     uint256 public MIN_BET;
 
     struct GameConfig {
-        uint8[] chambersConfig;
         uint256 bet;
+        uint256 requestId;
+        uint8[] chambersConfig;
+        uint256[] randomWords;
         string gameId;
     }
 
@@ -31,6 +33,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
     event Winner(address[] indexed winners, string indexed gameId, uint256 indexed amountWon);
     event RandomnessRequested(uint256 requestId);
+    event RandomnessFulfilled(string indexed gameId);
     event GameStarted(uint256 indexed requestId, string indexed gameId);
     event GameCancelled(string indexed gameId);
 
@@ -54,7 +57,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
             keyHash: _keyHash,
             subId: _subscriptionId,
             requestConfirmations: 3,
-            callbackGasLimit: 3000000,
+            callbackGasLimit: 2500000,
             numWords: 1,
             extraArgs: VRFV2PlusClient._argsToBytes(
                 VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
@@ -90,23 +93,37 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         }
 
         uint256 requestId = _requestRandomWords();
-        games[requestId] = GameConfig(chambersConfig,bet, gameId);
+        games[requestId] = GameConfig(
+            bet,requestId,
+            chambersConfig,
+            new uint256[](0),
+            gameId
+        );
+
         gameParticipants[requestId] = validParticipants;
 
         emit GameStarted(requestId, gameId);
     }
 
-    // receive randomness from Chainlink
+    // fulfill randomness
     function fulfillRandomWords(uint256 requestId, uint256[] calldata randomWords) internal override {
-        GameConfig memory config = games[requestId];
+        GameConfig storage game = games[requestId];
+        game.randomWords = randomWords;
+
+        emit RandomnessFulfilled(game.gameId);
+    }
+
+    // end game
+    function processWinners(uint256 requestId) external onlyGameMaster {
+        GameConfig memory game = games[requestId];
         address[] memory participants = gameParticipants[requestId];
-        address[] memory players = _filterParticipants(participants, config.bet);
+        address[] memory players = _filterParticipants(participants, game.bet);
 
         if (players.length == 0) {
             return;
         }
 
-        uint8 randomPosition = uint8(randomWords[0] % config.chambersConfig.length);
+        uint8 randomPosition = uint8(game.randomWords[0] % game.chambersConfig.length);
 
         address[] memory winners = new address[](players.length);
         uint256 loserCount = 0;
@@ -114,14 +131,14 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         uint256 totalLoserContribution = 0;
 
         for (uint8 i = 0; i < players.length; i++) {
-            uint8 chamberPosition = uint8((randomPosition + i) % config.chambersConfig.length);
+            uint8 chamberPosition = uint8((randomPosition + i) % game.chambersConfig.length);
 
-            if (config.chambersConfig[chamberPosition] == 0) {
+            if (game.chambersConfig[chamberPosition] == 0) {
                 winners[winnerCount] = players[i];
                 winnerCount++;
             } else {
-                VAULT.adjustBalance(players[i], VAULT.getBalance(players[i]) - config.bet);
-                totalLoserContribution += config.bet;
+                VAULT.adjustBalance(players[i], VAULT.getBalance(players[i]) - game.bet);
+                totalLoserContribution += game.bet;
                 loserCount++;
             }
         }
@@ -134,7 +151,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
             for (uint256 j = 0; j < winners.length; j++) {
                 VAULT.adjustBalance(winners[j], VAULT.getBalance(winners[j]) + rewardPerWinner);
             }
-            emit Winner(winners, config.gameId, rewardPerWinner);
+            emit Winner(winners, game.gameId, rewardPerWinner);
 
             VAULT.adjustBalance(GAME_MASTER, VAULT.getBalance(GAME_MASTER) + fee);
         } else {
@@ -144,11 +161,6 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
         delete games[requestId];
         delete gameParticipants[requestId];
-    }
-
-    function updateGasLimit(uint32 newGasLimit) external onlyGameMaster {
-        require(newGasLimit > 0, "Gas limit must be greater than 0");
-        requestConfig.callbackGasLimit = newGasLimit;
     }
 
     function setFees(uint256 newFees) external onlyGameMaster {
