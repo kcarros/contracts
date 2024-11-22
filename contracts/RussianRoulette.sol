@@ -32,8 +32,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     bytes32 private constant MESSAGE_TYPEHASH = keccak256("Message(uint256 bet,uint8[] chambersConfig,string gameId)");
 
     event Winner(address[] winners, string gameId, uint256 amountWon);
-    event RandomnessRequested(uint256 requestId);
-    event RandomnessFulfilled(string gameId);
+    event RandomnessFulfilled(uint256 requestId);
     event GameStarted(uint256 requestId, string gameId);
     event GameCancelled(string gameId);
 
@@ -110,7 +109,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         GameConfig storage game = games[requestId];
         game.randomWords = randomWords;
 
-        emit RandomnessFulfilled(game.gameId);
+        emit RandomnessFulfilled(requestId);
     }
 
     // end game
