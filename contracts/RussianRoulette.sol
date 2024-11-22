@@ -115,7 +115,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     // end game
     function processWinners(uint256 requestId) external onlyGameMaster {
         GameConfig memory game = games[requestId];
-        address[] memory participants = gameParticipants[requestId];
+        address[] memory participants = gameParticipants[game.requestId];
         address[] memory players = _filterParticipants(participants, game.bet);
 
         if (players.length == 0) {
