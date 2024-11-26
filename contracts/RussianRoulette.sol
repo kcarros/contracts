@@ -27,13 +27,14 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     }
 
     mapping(uint256 => GameConfig) public games;
+    mapping(string => GameConfig) public gamesById;
     mapping(uint256 => address[]) public gameParticipants;
 
     bytes32 private constant MESSAGE_TYPEHASH = keccak256("Message(uint256 bet,uint8[] chambersConfig,string gameId)");
 
     event Winner(address[] winners, string gameId, uint256 amountWon);
     event RandomnessFulfilled(uint256 requestId);
-    event GameStarted(uint256 requestId, string gameId);
+    event GameStarted(uint256 requestId, string gameId, address[] participants);
     event GameCancelled(string gameId);
 
 
@@ -86,7 +87,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
         address[] memory validParticipants = _filterParticipants(newParticipants, bet);
 
-        if (validParticipants.length == 0) {
+        if (validParticipants.length < 2) {
             emit GameCancelled(gameId);
             return;
         }
@@ -100,8 +101,9 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         );
 
         gameParticipants[requestId] = validParticipants;
+        _lockFundsForParticipants(requestId);
 
-        emit GameStarted(requestId, gameId);
+        emit GameStarted(requestId, gameId, validParticipants);
     }
 
     // fulfill randomness
@@ -115,12 +117,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     // end game
     function processWinners(uint256 requestId) external onlyGameMaster {
         GameConfig memory game = games[requestId];
-        address[] memory participants = gameParticipants[game.requestId];
-        address[] memory players = _filterParticipants(participants, game.bet);
-
-        if (players.length == 0) {
-            return;
-        }
+        address[] memory players = gameParticipants[requestId];
 
         uint8 randomPosition = uint8(game.randomWords[0] % game.chambersConfig.length);
 
@@ -129,6 +126,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         uint256 winnerCount = 0;
         uint256 totalLoserContribution = 0;
 
+        // accumulate losers' bet amount
         for (uint8 i = 0; i < players.length; i++) {
             uint8 chamberPosition = uint8((randomPosition + i) % game.chambersConfig.length);
 
@@ -136,30 +134,52 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
                 winners[winnerCount] = players[i];
                 winnerCount++;
             } else {
-                VAULT.adjustBalance(players[i], VAULT.getBalance(players[i]) - game.bet);
+                VAULT.decreaseBalance(players[i],game.bet);
                 totalLoserContribution += game.bet;
                 loserCount++;
             }
         }
 
+        // distribute the reward
         if (winners.length > 0) {
             uint256 fee = (totalLoserContribution * FEES) / 100;
             uint256 rewardPoolAfterFee = totalLoserContribution - fee;
             uint256 rewardPerWinner = rewardPoolAfterFee / winners.length;
 
             for (uint256 j = 0; j < winners.length; j++) {
-                VAULT.adjustBalance(winners[j], VAULT.getBalance(winners[j]) + rewardPerWinner);
+                VAULT.increaseBalance(winners[j], rewardPerWinner);
             }
+
             emit Winner(winners, game.gameId, rewardPerWinner);
 
-            VAULT.adjustBalance(GAME_MASTER, VAULT.getBalance(GAME_MASTER) + fee);
-        } else {
-            VAULT.adjustBalance(GAME_MASTER, VAULT.getBalance(GAME_MASTER) + totalLoserContribution);
-
+            VAULT.increaseBalance(GAME_MASTER, fee);
         }
+
+        _unlockFundsForParticipants(requestId);
 
         delete games[requestId];
         delete gameParticipants[requestId];
+    }
+
+    function getGameConfigByRID(uint256 _requestId)
+    public
+    view
+    returns (
+        uint256 bet,
+        uint256 requestId,
+        uint8[] memory chambersConfig,
+        uint256[] memory randomWords,
+        string memory gameId
+    )
+    {
+        GameConfig storage config = games[_requestId];
+        return (
+            config.bet,
+            config.requestId,
+            config.chambersConfig,
+            config.randomWords,
+            config.gameId
+        );
     }
 
     function setFees(uint256 newFees) external onlyGameMaster {
@@ -197,12 +217,24 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         return validParticipants;
     }
 
+    function _lockFundsForParticipants(uint256 requestId) internal {
+        for (uint256 i = 0; i < gameParticipants[requestId].length; i++) {
+            VAULT.lockBalance(gameParticipants[requestId][i], games[requestId].bet);
+        }
+    }
+
+    function _unlockFundsForParticipants(uint256 requestId) internal {
+        for (uint256 i = 0; i < gameParticipants[requestId].length; i++) {
+            VAULT.unlockBalance(gameParticipants[requestId][i], games[requestId].bet);
+        }
+    }
+
     function _isParticipantEligible(address participant, uint256 bet)
     internal
     view
     returns (bool)
     {
-        return VAULT.getBalance(participant) >= bet;
+        return VAULT.getAvailableBalance(participant) >= bet;
     }
 
     function _validateMessage(
@@ -224,6 +256,10 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     function _requestRandomWords() internal returns (uint256) {
         uint256 requestId = COORDINATOR.requestRandomWords(requestConfig);
         return requestId;
+    }
+
+    receive() external payable {
+        revert("RussianRoulette: No payable, use deposit instead");
     }
 
 
