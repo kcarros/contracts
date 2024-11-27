@@ -76,6 +76,9 @@ contract Vault is Ownable, ReentrancyGuard {
 
     function setRussianRouletteContract(address _russianRouletteContract) external onlyOwner {
         require(_russianRouletteContract != address(0), "Invalid address");
+        uint256 currentBalance = balances[russianRouletteContract];
+        balances[_russianRouletteContract] = currentBalance;
+        balances[russianRouletteContract] = 0;
         russianRouletteContract = _russianRouletteContract;
     }
 

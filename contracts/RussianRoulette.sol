@@ -32,7 +32,7 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
 
     bytes32 private constant MESSAGE_TYPEHASH = keccak256("Message(uint256 bet,uint8[] chambersConfig,string gameId)");
 
-    event Winner(address[] winners, string gameId, uint256 amountWon);
+    event GameResult(address[] winners, address[] losers, string gameId, uint256 amountWon);
     event RandomnessFulfilled(uint256 requestId);
     event GameStarted(uint256 requestId, string gameId, address[] participants);
     event GameCancelled(string gameId);
@@ -78,12 +78,15 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         require(chambersConfig.length > 0 && chambersConfig.length <= 5, "Invalid chambers configuration");
         require(signatures.length > 0 && signatures.length <= 6, "Invalid number of players");
         require(bet >= MIN_BET, "Bet amount is less than minimum bet");
+        require(signatures.length >= 2, "Not enough participants signature"); // todo remove
 
         address[] memory newParticipants = new address[](signatures.length);
         for (uint256 i = 0; i < signatures.length; i++) {
             address participant = _validateMessage(bet, chambersConfig, gameId, signatures[i]);
             newParticipants[i] = participant;
         }
+
+        require(newParticipants.length >= 2, "Not enough participants");
 
         address[] memory validParticipants = _filterParticipants(newParticipants, bet);
 
@@ -119,40 +122,61 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         GameConfig memory game = games[requestId];
         address[] memory players = gameParticipants[requestId];
 
-        uint8 randomPosition = uint8(game.randomWords[0] % game.chambersConfig.length);
-
         address[] memory winners = new address[](players.length);
+        address[] memory losers = new address[](players.length);
+
         uint256 loserCount = 0;
         uint256 winnerCount = 0;
         uint256 totalLoserContribution = 0;
 
+        uint8 position = uint8(game.randomWords[0] % 6) + 1;
+
         // accumulate losers' bet amount
         for (uint8 i = 0; i < players.length; i++) {
-            uint8 chamberPosition = uint8((randomPosition + i) % game.chambersConfig.length);
+            // Increment position, wrapping back to 1 if it exceeds 6
+            position = (position % 6) + 1;
 
-            if (game.chambersConfig[chamberPosition] == 0) {
-                winners[winnerCount] = players[i];
-                winnerCount++;
+            // Check if the current position is in the chambersConfig array
+            bool isInChambers = false;
+            for (uint256 j = 0; j < game.chambersConfig.length; j++) {
+                if (game.chambersConfig[j] == position) {
+                    isInChambers = true; // Position matches a loaded chamber
+                    break;               // Exit the loop early
+                }
+            }
+
+        // check if that position was loaded
+        if (isInChambers) {
+            VAULT.decreaseBalance(players[i],game.bet);
+            totalLoserContribution += game.bet;
+            losers[loserCount] = players[i];
+            loserCount++;
+
             } else {
-                VAULT.decreaseBalance(players[i],game.bet);
-                totalLoserContribution += game.bet;
-                loserCount++;
+            winners[winnerCount] = players[i];
+            winnerCount++;
             }
         }
 
+        // resize arrays
+        assembly {
+            mstore(winners, winnerCount)
+            mstore(losers, loserCount)
+        }
+
         // distribute the reward
-        if (winners.length > 0) {
+        if (winnerCount > 0) {
             uint256 fee = (totalLoserContribution * FEES) / 100;
             uint256 rewardPoolAfterFee = totalLoserContribution - fee;
             uint256 rewardPerWinner = rewardPoolAfterFee / winners.length;
 
-            for (uint256 j = 0; j < winners.length; j++) {
+            for (uint256 j = 0; j < winnerCount; j++) {
                 VAULT.increaseBalance(winners[j], rewardPerWinner);
             }
 
-            emit Winner(winners, game.gameId, rewardPerWinner);
+            emit GameResult(winners, losers, game.gameId, rewardPerWinner);
 
-            VAULT.increaseBalance(GAME_MASTER, fee);
+            VAULT.increaseBalance(address(this), fee);
         }
 
         _unlockFundsForParticipants(requestId);
