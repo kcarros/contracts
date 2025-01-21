@@ -17,6 +17,8 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     address public GAME_MASTER;
     uint256 public FEES;
     uint256 public MIN_BET;
+    uint256 public constant MAX_PLAYERS = 7;
+    uint256 public constant MAX_CHAMBERS = 6;
 
     struct GameConfig {
         uint256 bet;
@@ -75,8 +77,8 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         string memory gameId,
         bytes[] memory signatures
     ) external onlyGameMaster {
-        require(chambersConfig.length > 0 && chambersConfig.length <= 5, "Invalid chambers configuration");
-        require(signatures.length > 0 && signatures.length <= 6, "Invalid number of players");
+        require(chambersConfig.length > 0 && chambersConfig.length <= MAX_CHAMBERS, "Invalid chambers configuration");
+        require(signatures.length > 0 && signatures.length <= MAX_PLAYERS, "Invalid number of players");
         require(bet >= MIN_BET, "Bet amount is less than minimum bet");
         require(signatures.length >= 2, "Not enough participants signature"); // todo remove
 
@@ -129,12 +131,12 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
         uint256 winnerCount = 0;
         uint256 totalLoserContribution = 0;
 
-        uint8 position = uint8(game.randomWords[0] % 6) + 1;
+        uint8 position = uint8(game.randomWords[0] % MAX_PLAYERS) + 1;
 
         // accumulate losers' bet amount
         for (uint8 i = 0; i < players.length; i++) {
             // Increment position, wrapping back to 1 if it exceeds 6
-            position = (position % 6) + 1;
+            position = (position % MAX_PLAYERS) + 1;
 
             // Check if the current position is in the chambersConfig array
             bool isInChambers = false;
