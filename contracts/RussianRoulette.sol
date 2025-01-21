@@ -17,8 +17,8 @@ contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
     address public GAME_MASTER;
     uint256 public FEES;
     uint256 public MIN_BET;
-    uint256 public constant MAX_PLAYERS = 7;
-    uint256 public constant MAX_CHAMBERS = 6;
+    uint8 public constant MAX_PLAYERS = 7;
+    uint8 public constant MAX_CHAMBERS = 6;
 
     struct GameConfig {
         uint256 bet;
