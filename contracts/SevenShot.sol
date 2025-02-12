@@ -9,7 +9,7 @@ import "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import "./interfaces/IVault.sol";
 
-contract RussianRoulette is VRFConsumerBaseV2Plus, EIP712 {
+contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
     IVRFCoordinatorV2PlusInternal internal COORDINATOR;
     VRFV2PlusClient.RandomWordsRequest public requestConfig;
 

@@ -2,7 +2,7 @@ require("@nomicfoundation/hardhat-toolbox");
 require("dotenv").config();
 // tasks
 require("./tasks/deploy");
-require("./tasks/setRussianRouletteAddress.js");
+require("./tasks/setSevenShotAddress.js");
 
 /** @type import('hardhat/config').HardhatUserConfig */
 const {

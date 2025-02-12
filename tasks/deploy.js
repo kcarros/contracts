@@ -17,8 +17,8 @@ task("deploy-vault", "Deploys the Vault contract")
         console.log(`Vault contract deployed to: ${vault.target}`);
     });
 
-// Task to deploy the RussianRoulette contract
-task("deploy-russian-roulette", "Deploys the RussianRoulette contract")
+// Task to deploy the SevenShot.sol contract
+task("deploy-seven-shot", "Deploys the SevenShot.sol contract")
     .addParam("vrfCoordinator", "The address of the VRF Coordinator")
     .addParam("keyHash", "The Chainlink key hash")
     .addParam("subscriptionId", "The subscription ID for Chainlink VRF")
@@ -35,8 +35,8 @@ task("deploy-russian-roulette", "Deploys the RussianRoulette contract")
         const balance = await hre.ethers.provider.getBalance(deployer.address);
         console.log(`Account balance: ${ethers.formatEther(balance)} ETH`);
 
-        // Deploy the RussianRoulette contract with required constructor parameters
-        const RRFactory = await ethers.getContractFactory("RussianRoulette");
+        // Deploy the SevenShot.sol contract with required constructor parameters
+        const RRFactory = await ethers.getContractFactory("SevenShot.sol");
         const rrContract = await RRFactory.deploy(
             taskArgs.vrfCoordinator,
             taskArgs.keyHash,
@@ -46,7 +46,7 @@ task("deploy-russian-roulette", "Deploys the RussianRoulette contract")
             taskArgs.minBet
         );
 
-        console.log(`RussianRoulette contract deployed to: ${rrContract.target}`);
+        console.log(`Seven Shot contract deployed to: ${rrContract.target}`);
     });
 
 module.exports = {};
