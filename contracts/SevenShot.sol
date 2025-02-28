@@ -51,7 +51,7 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
         address _vaultAddress,
         uint256 _fees,
         uint256 _minBet
-    ) VRFConsumerBaseV2Plus(_vrfCoordinator) EIP712("RussianRoulette", "1"){
+    ) VRFConsumerBaseV2Plus(_vrfCoordinator) EIP712("SevenShotGame", "1"){
         COORDINATOR = IVRFCoordinatorV2PlusInternal(_vrfCoordinator);
         VAULT = IVault(_vaultAddress);
         requestConfig = VRFV2PlusClient.RandomWordsRequest({
@@ -284,7 +284,7 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
     }
 
     receive() external payable {
-        revert("RussianRoulette: No payable, use deposit instead");
+        revert("SevenShotGame: No payable, use deposit instead");
     }
 
 

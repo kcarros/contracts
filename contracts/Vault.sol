@@ -9,13 +9,13 @@ contract Vault is Ownable, ReentrancyGuard {
     mapping(address => uint256) private lockedBalances;
     mapping(address => uint256) private balances;
     address[] private users;
-    address public russianRouletteContract;
+    address public sevenShotGameContract;
 
     event Deposit(address indexed user, uint256 amount);
     event Withdraw(address indexed user, uint256 amount);
 
-    modifier onlyRussianRoulette() {
-        require(msg.sender == russianRouletteContract, "Not authorized");
+    modifier onlySevenShotGame() {
+        require(msg.sender == sevenShotGameContract, "Not authorized");
         _;
     }
 
@@ -39,24 +39,24 @@ contract Vault is Ownable, ReentrancyGuard {
         emit Withdraw(msg.sender, amount);
     }
 
-    function increaseBalance(address user, uint256 amount) external onlyRussianRoulette {
+    function increaseBalance(address user, uint256 amount) external onlySevenShotGame {
         require(user != address(0), "Invalid address");
         balances[user] += amount;
     }
 
-    function decreaseBalance(address user, uint256 amount) external onlyRussianRoulette {
+    function decreaseBalance(address user, uint256 amount) external onlySevenShotGame {
         require(user != address(0), "Invalid address");
         require(balances[user] >= amount, "Insufficient balance");
         balances[user] -= amount;
     }
 
-    function lockBalance(address user, uint256 bet) external onlyRussianRoulette {
+    function lockBalance(address user, uint256 bet) external onlySevenShotGame {
         require(user != address(0), "Invalid address");
         lockedBalances[user] += bet;
     }
 
     function unlockBalance(address user, uint256 bet) external
-    onlyRussianRoulette {
+    onlySevenShotGame {
         require(user != address(0), "Invalid address");
         require(lockedBalances[user] >= bet, "Insufficient locked balance");
         lockedBalances[user] -= bet;
@@ -74,17 +74,17 @@ contract Vault is Ownable, ReentrancyGuard {
         return lockedBalances[user];
     }
 
-    function setRussianRouletteContract(address _russianRouletteContract) external onlyOwner {
-        require(_russianRouletteContract != address(0), "Invalid address");
-        uint256 currentBalance = balances[russianRouletteContract];
-        balances[_russianRouletteContract] = currentBalance;
-        balances[russianRouletteContract] = 0;
-        russianRouletteContract = _russianRouletteContract;
+    function setSevenShotGameContract(address _sevenShotGameContract) external onlyOwner {
+        require(_sevenShotGameContract != address(0), "Invalid address");
+        uint256 currentBalance = balances[sevenShotGameContract];
+        balances[_sevenShotGameContract] = currentBalance;
+        balances[sevenShotGameContract] = 0;
+        sevenShotGameContract = _sevenShotGameContract;
     }
 
     function withdrawCollectedFees() external onlyOwner nonReentrant {
-        uint256 contractBalance = balances[russianRouletteContract];
-        balances[russianRouletteContract] = 0;
+        uint256 contractBalance = balances[sevenShotGameContract];
+        balances[sevenShotGameContract] = 0;
         payable(owner()).transfer(contractBalance);
     }
 
