@@ -33,9 +33,12 @@ jobs:
           pnpm install
           pnpm add @chainlink/contracts @openzeppelin/contracts hardhat
 
-      # Run Hardhat tests
+      # Run Hardhat tests note that is a the public key for testing only
       - name: Run tests
         run: |
+          INFURA_API_KEY=dummy_infura_key \
+          GAME_MASTER_PVKEY=ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 \
+          BASESCAN_API_KEY=dummy_api_key \
           npx hardhat test
   compile:
     runs-on: ubuntu-latest
