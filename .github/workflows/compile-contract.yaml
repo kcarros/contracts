@@ -9,6 +9,34 @@ on:
       - main
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the repo
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Install Node.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      # Install pnpm
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      # Install dependencies
+      - name: Install dependencies
+        run: |
+          pnpm install
+          pnpm add @chainlink/contracts @openzeppelin/contracts hardhat
+
+      # Run Hardhat tests
+      - name: Run tests
+        run: |
+          npx hardhat test
   compile:
     runs-on: ubuntu-latest
 
