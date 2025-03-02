@@ -84,18 +84,11 @@ jobs:
           echo "Host github.com" >> ~/.ssh/config
           echo "  IdentityFile ~/.ssh/github-actions-ed25519" >> ~/.ssh/config
 
-
       # Compile all Solidity contracts with dependencies
       - name: Compile contracts
         run: |
           mkdir -p build/contracts
           solc --abi --bin --optimize --overwrite --base-path ./ --include-path node_modules/ --allow-paths node_modules/ -o build/contracts contracts/*.sol
-
-      # Debug: List build folder contents after compilation
-      - name: List compiled ABI files
-        run: |
-          echo "🔍 Listing compiled contract artifacts in build/contracts/"
-          ls -lh build/contracts/
 
       # Clone the private ABI repository and push the ABIs
       - name: Push ABI files to ABI repository

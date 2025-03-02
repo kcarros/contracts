@@ -1,4 +1,4 @@
-
+![Compile & Test Status](https://github.com/SevenShotGame/contracts/actions/workflows/compile-contract/badge.svg)
 ## environment variable required
 
     INFURA_API_KEY
