@@ -104,11 +104,23 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git clone git@github.com:SevenShotGame/contracts-abi.git
           cd contracts-abi
+
+        # Remove old files and copy new ones
           rm -rf ./*
           cp -r ../build/contracts/* .
+
           git add .
+          
+        # Check if there are changes before committing
+          if git diff --cached --quiet; then
+            echo "✅ No changes detected in ABI files. Skipping commit."
+            exit 0
+          fi
+
+        # Only commit & push if changes exist
           git commit -m "Update ABI files"
           git push origin main
+
 
       # Upload ABI files
       - name: Upload ABI files
