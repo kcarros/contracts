@@ -7,7 +7,7 @@ require("./tasks/setSevenShotAddress.js");
 /** @type import('hardhat/config').HardhatUserConfig */
 const {
   INFURA_API_KEY,
-  GAME_MASTER_PVKEY,
+  DEPLOYER_PVKEY,
 } = process.env;
 
 module.exports = {
@@ -26,11 +26,11 @@ module.exports = {
     },
     baseSepolia: {
       url: `https://base-sepolia.infura.io/v3/${INFURA_API_KEY}`,
-      accounts: [`0x${GAME_MASTER_PVKEY}`]
+      accounts: [`0x${DEPLOYER_PVKEY}`]
     },
     base: {
       url: `https://base.infura.io/v3/${INFURA_API_KEY}`,
-      accounts: [`0x${GAME_MASTER_PVKEY}`]
+      accounts: [`0x${DEPLOYER_PVKEY}`]
     }
   },
   etherscan: {

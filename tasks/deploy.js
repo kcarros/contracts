@@ -25,6 +25,7 @@ task("deploy-seven-shot", "Deploys the SevenShot.sol contract")
     .addParam("vaultAddress", "The address of the deployed Vault contract")
     .addParam("roundFees", "The fees in percentage")
     .addParam("minBet", "The minimum bet amount")
+    .addParam("gameMaster", "The address of the game master")
     .setAction(async (taskArgs, hre) => {
             const { ethers } = hre;
         const [deployer] = await ethers.getSigners();
@@ -43,7 +44,8 @@ task("deploy-seven-shot", "Deploys the SevenShot.sol contract")
             subscriptionId,
             taskArgs.vaultAddress,
             taskArgs.roundFees,
-            taskArgs.minBet
+            taskArgs.minBet,
+            taskArgs.gameMaster
         );
 
         console.log(`Seven Shot contract deployed to: ${rrContract.target}`);

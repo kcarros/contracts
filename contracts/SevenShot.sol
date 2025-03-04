@@ -50,7 +50,8 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
         uint256 _subscriptionId,
         address _vaultAddress,
         uint256 _fees,
-        uint256 _minBet
+        uint256 _minBet,
+        address _game_master
     ) VRFConsumerBaseV2Plus(_vrfCoordinator) EIP712("SevenShotGame", "1"){
         COORDINATOR = IVRFCoordinatorV2PlusInternal(_vrfCoordinator);
         VAULT = IVault(_vaultAddress);
@@ -64,7 +65,8 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
                 VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
             )
         });
-        GAME_MASTER = payable(msg.sender);
+        require(_game_master != address(0), "Invalid game master address");
+        GAME_MASTER = payable(_game_master);
         FEES = _fees;
         MIN_BET = _minBet;
     }
