@@ -23,7 +23,8 @@ describe("SevenShot Game", function () {
             1, // Mock Subscription ID
             vault.target, // Vault contract address
             5, // Fees (5%)
-            ethers.parseEther("0.01") // Minimum bet
+            ethers.parseEther("0.01"), // Minimum bet
+            owner.address // Owner
         );
 
         // 🟢 Register SevenShot as the game contract in Vault
