@@ -33,7 +33,7 @@ jobs:
           pnpm install
           pnpm add @chainlink/contracts @openzeppelin/contracts hardhat
 
-      # Run Hardhat tests note that is a the public key for testing only
+      # Run Hardhat tests: note that is a public key for testing only
       - name: Run tests
         run: |
           INFURA_API_KEY=dummy_infura_key \
