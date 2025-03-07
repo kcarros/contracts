@@ -13,7 +13,7 @@ describe("SevenShot Game", function () {
 
         // 🟢 Deploy Vault
         const Vault = await ethers.getContractFactory("Vault");
-        const vault = await Vault.deploy();
+        const vault = await Vault.deploy(owner.address);
 
         // 🟢 Deploy SevenShot with the mock VRF Coordinator
         const SevenShot = await ethers.getContractFactory("SevenShot");
