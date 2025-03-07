@@ -19,7 +19,9 @@ contract Vault is Ownable, ReentrancyGuard {
         _;
     }
 
-    constructor() Ownable(_msgSender()) {}
+    constructor(address _gameMaster) Ownable(_gameMaster) {
+        require(_gameMaster != address(0), "Invalid address");
+    }
 
     function deposit() external payable nonReentrant {
         require(msg.value > 0, "You must send some Ether");

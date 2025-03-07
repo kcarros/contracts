@@ -27,7 +27,7 @@
 ### polygonAmoy
 1.     pnpm hardhat deploy-vault --network polygonAmoy
 2.     pnpm hardhat deploy-seven-shot --network polygonAmoy --vrf-coordinator "0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2" --key-hash "0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899" --subscription-id 53120890944188074577040328188550631915585268959499896441214275757335988776777 --vault-address "0x3dBf3Be6F44D8Bcfd7f6407e75b706B2cb41b8F7" --round-fees 10 --min-bet 200000000000000000 --game-master "0x7Da6EDbCB3ff92c03C7d511484EBBC5481C304A7"
-3.     pnpm hardhat set-russian-roulette-address --network polygonAmoy --vault-address "0x3dBf3Be6F44D8Bcfd7f6407e75b706B2cb41b8F7" --roulette-address "0xe6716670f2B98c4cB2259FBD08F545D4436Ad140"
+3.     pnpm hardhat set-seven-shot-address --network polygonAmoy --vault-address "0x3dBf3Be6F44D8Bcfd7f6407e75b706B2cb41b8F7" --roulette-address "0x41ea3499f65e5FB9faa9B8AD4705067129c0C3a8"
 
 
 

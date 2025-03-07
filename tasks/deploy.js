@@ -4,6 +4,7 @@ const { task } = require("hardhat/config");
 
 // Task to deploy the Vault contract
 task("deploy-vault", "Deploys the Vault contract")
+    .addParam("gameMaster", "The address of the game master")
     .setAction(async (taskArgs, hre) => {
         const { ethers } = hre;
         const [deployer] = await ethers.getSigners();
@@ -12,7 +13,7 @@ task("deploy-vault", "Deploys the Vault contract")
         console.log(`Account balance: ${ethers.formatEther(balance)} ETH`);
 
         const VaultFactory = await ethers.getContractFactory("Vault");
-        const vault = await VaultFactory.deploy();
+        const vault = await VaultFactory.deploy(taskArgs.gameMaster);
 
         console.log(`Vault contract deployed to: ${vault.target}`);
     });
