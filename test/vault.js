@@ -8,7 +8,7 @@ describe("Vault", function () {
         const [owner, user1, user2, gameContract] = await ethers.getSigners();
 
         const Vault = await ethers.getContractFactory("Vault");
-        const vault = await Vault.deploy();
+        const vault = await Vault.deploy(owner.address);
 
         return { vault, owner, user1, user2, gameContract };
     }
