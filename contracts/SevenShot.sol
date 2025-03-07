@@ -51,7 +51,7 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
         address _vaultAddress,
         uint256 _fees,
         uint256 _minBet,
-        address _game_master
+        address _gameMaster
     ) VRFConsumerBaseV2Plus(_vrfCoordinator) EIP712("SevenShotGame", "1"){
         COORDINATOR = IVRFCoordinatorV2PlusInternal(_vrfCoordinator);
         VAULT = IVault(_vaultAddress);
@@ -65,8 +65,8 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
                 VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
             )
         });
-        require(_game_master != address(0), "Invalid game master address");
-        GAME_MASTER = payable(_game_master);
+        require(_gameMaster != address(0), "Invalid game master address");
+        GAME_MASTER = payable(_gameMaster);
         FEES = _fees;
         MIN_BET = _minBet;
     }
@@ -81,7 +81,7 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
         require(chambersConfig.length > 0 && chambersConfig.length <= MAX_CHAMBERS, "Invalid chambers configuration");
         require(signatures.length > 0 && signatures.length <= MAX_PLAYERS, "Invalid number of players");
         require(bet >= MIN_BET, "Bet amount is less than minimum bet");
-        require(signatures.length >= 2, "Not enough participants signature"); // todo remove
+        require(signatures.length >= 2, "Not enough participants signature");
 
         address[] memory newParticipants = new address[](signatures.length);
         for (uint256 i = 0; i < signatures.length; i++) {
@@ -132,33 +132,28 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
         uint256 winnerCount = 0;
         uint256 totalLoserContribution = 0;
 
-        uint8 position = uint8(game.randomWords[0] % MAX_PLAYERS) + 1;
+        uint8 position = uint8(game.randomWords[0] % MAX_PLAYERS);
 
-        // accumulate losers' bet amount
         for (uint8 i = 0; i < players.length; i++) {
-            // Increment position, wrapping back to 1 if it exceeds 6
-            position = (position % MAX_PLAYERS) + 1;
-
-            // Check if the current position is in the chambersConfig array
             bool isInChambers = false;
             for (uint256 j = 0; j < game.chambersConfig.length; j++) {
                 if (game.chambersConfig[j] == position) {
-                    isInChambers = true; // Position matches a loaded chamber
-                    break;               // Exit the loop early
+                    isInChambers = true;
+                    break;
                 }
             }
 
-        // check if that position was loaded
-        if (isInChambers) {
-            VAULT.decreaseBalance(players[i],game.bet);
-            totalLoserContribution += game.bet;
-            losers[loserCount] = players[i];
-            loserCount++;
-
+            if (isInChambers) {
+                VAULT.decreaseBalance(players[i], game.bet);
+                totalLoserContribution += game.bet;
+                losers[loserCount] = players[i];
+                loserCount++;
             } else {
-            winners[winnerCount] = players[i];
-            winnerCount++;
+                winners[winnerCount] = players[i];
+                winnerCount++;
             }
+
+            position = (position + 1) % MAX_PLAYERS;
         }
 
         // resize arrays

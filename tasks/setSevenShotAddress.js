@@ -16,7 +16,7 @@ task("set-seven-shot-address", "Sets the SevenShot.sol contract address in the V
         const vault = Vault.attach(taskArgs.vaultAddress);
 
         // Call the setRussianRouletteContract function
-        const tx = await vault.setRussianRouletteContract(taskArgs.rouletteAddress);
+        const tx = await vault.setSevenShotGameContract(taskArgs.rouletteAddress);
         await tx.wait();
 
         console.log(`Successfully set Seven Shot contract address in the Vault.`);

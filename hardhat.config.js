@@ -31,6 +31,10 @@ module.exports = {
     base: {
       url: `https://base.infura.io/v3/${INFURA_API_KEY}`,
       accounts: [`0x${DEPLOYER_PVKEY}`]
+    },
+    polygonAmoy: {
+      url: `https://polygon-amoy.infura.io/v3/${INFURA_API_KEY}`,
+      accounts: [`0x${DEPLOYER_PVKEY}`]
     }
   },
   etherscan: {

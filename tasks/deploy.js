@@ -37,7 +37,7 @@ task("deploy-seven-shot", "Deploys the SevenShot.sol contract")
         console.log(`Account balance: ${ethers.formatEther(balance)} ETH`);
 
         // Deploy the SevenShot.sol contract with required constructor parameters
-        const RRFactory = await ethers.getContractFactory("SevenShot.sol");
+        const RRFactory = await ethers.getContractFactory("SevenShot");
         const rrContract = await RRFactory.deploy(
             taskArgs.vrfCoordinator,
             taskArgs.keyHash,
