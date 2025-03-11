@@ -29,7 +29,7 @@ module.exports = {
       accounts: [`0x${DEPLOYER_PVKEY}`]
     },
     base: {
-      url: `https://base.infura.io/v3/${INFURA_API_KEY}`,
+      url: `https://base-mainnet.infura.io/v3/${INFURA_API_KEY}`,
       accounts: [`0x${DEPLOYER_PVKEY}`]
     },
     polygonAmoy: {
@@ -39,7 +39,7 @@ module.exports = {
   },
   etherscan: {
     apiKey: {
-        baseSepolia: process.env.BASESCAN_API_KEY,
+        base: process.env.BASESCAN_API_KEY,
     }
   },
   sourcify: {
