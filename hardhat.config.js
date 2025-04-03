@@ -26,15 +26,15 @@ module.exports = {
     },
     baseSepolia: {
       url: `https://base-sepolia.infura.io/v3/${INFURA_API_KEY}`,
-      accounts: [`0x${DEPLOYER_PVKEY}`]
+      accounts: [`${DEPLOYER_PVKEY}`]
     },
     base: {
       url: `https://base-mainnet.infura.io/v3/${INFURA_API_KEY}`,
-      accounts: [`0x${DEPLOYER_PVKEY}`]
+      accounts: [`${DEPLOYER_PVKEY}`]
     },
     polygonAmoy: {
       url: `https://polygon-amoy.infura.io/v3/${INFURA_API_KEY}`,
-      accounts: [`0x${DEPLOYER_PVKEY}`]
+      accounts: [`${DEPLOYER_PVKEY}`]
     }
   },
   etherscan: {
