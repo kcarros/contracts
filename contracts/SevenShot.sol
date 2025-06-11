@@ -25,6 +25,7 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
         uint8[] chambersConfig;
         uint256[] randomWords;
         string gameId;
+        uint256 createdAt;
     }
 
     mapping(uint256 => GameConfig) public games;
@@ -103,7 +104,8 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
             bet,requestId,
             chambersConfig,
             new uint256[](0),
-            gameId
+            gameId,
+            block.timestamp
         );
 
         gameParticipants[requestId] = validParticipants;
@@ -191,7 +193,8 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
         uint256 requestId,
         uint8[] memory chambersConfig,
         uint256[] memory randomWords,
-        string memory gameId
+        string memory gameId,
+        uint256 createdAt
     )
     {
         GameConfig storage config = games[_requestId];
@@ -200,7 +203,8 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
             config.requestId,
             config.chambersConfig,
             config.randomWords,
-            config.gameId
+            config.gameId,
+            config.createdAt
         );
     }
 
@@ -250,6 +254,29 @@ contract SevenShot is VRFConsumerBaseV2Plus, EIP712 {
             VAULT.unlockBalance(gameParticipants[requestId][i], games[requestId].bet);
         }
     }
+
+    function cancelStuckGame(uint256 requestId) external {
+        GameConfig storage game = games[requestId];
+        require(game.requestId != 0, "Invalid game");
+        require(game.randomWords.length == 0, "Game already fulfilled");
+        require(block.timestamp > game.createdAt + 24 hours, "Game not expired");
+
+        address[] memory players = gameParticipants[requestId];
+
+        for (uint256 i = 0; i < players.length; i++) {
+            VAULT.unlockBalance(players[i], game.bet);
+        }
+
+        emit GameCancelled(game.gameId);
+
+        delete games[requestId];
+        delete gameParticipants[requestId];
+    }
+
+    function unlockFundsForParticipant(address player, uint256 bet) external onlyGameMaster {
+        VAULT.unlockBalance(player, bet);
+    }
+
 
     function _isParticipantEligible(address participant, uint256 bet)
     internal
